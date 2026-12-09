@@ -12,7 +12,7 @@ inputs:
     required: false
     default: "true"
   exclude-patterns:
-    description: "Glob patterns to exclude from the check (space-separated, e.g., '*.md docs/*')"
+    description: "Additional glob patterns to exclude (space-separated, e.g., '*.md docs/*'); .github/workflows/actions.lock is always excluded"
     required: false
     default: ""
 
@@ -55,7 +55,7 @@ runs:
         # grep -v for excluding lines with IGNORE:TK
         # grep -n for line numbers
 
-        FOUND_TODOS=$(git ls-files -z | xargs -0 grep -i -n $EXCLUDE_ARGS "TK-TODO" 2>/dev/null | grep -i -v "IGNORE:TK" || true)  # IGNORE:TK
+        FOUND_TODOS=$(git ls-files -z -- . ':!.github/workflows/actions.lock' | xargs -0 grep -i -n $EXCLUDE_ARGS "TK-TODO" 2>/dev/null | grep -i -v "IGNORE:TK" || true)  # IGNORE:TK
 
         if [ -n "$FOUND_TODOS" ]; then
           # Count the number of markers found

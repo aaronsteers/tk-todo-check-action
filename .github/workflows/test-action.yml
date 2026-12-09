@@ -16,14 +16,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Create tracked regression fixtures
+        run: |
+          mkdir -p .github/workflows
+          printf '%s\n' 'aaronsteers/tk-todo-check-action@v1.0.0' > .github/workflows/actions.lock  # IGNORE:TK
+          printf '%s\n' 'TK-TODO: custom exclusion' > excluded.txt  # IGNORE:TK
+          printf '%s\n' 'TK-TODO: must still be detected' > included.txt  # IGNORE:TK
+          git add .github/workflows/actions.lock excluded.txt included.txt
+
       - name: Test TK-TODO Check Action  # IGNORE:TK
         id: todo-check
         uses: ./
         with:
           fail-on-found: "false"
-          exclude-patterns: "README.md action.yml"
+          exclude-patterns: "README.md action.yml excluded.txt"
 
       - name: Check test results
+        env:
+          FOUND_COUNT: ${{ steps.todo-check.outputs.found-count }}
+          FOUND_MARKERS: ${{ steps.todo-check.outputs.found-markers }}
         run: |
-          echo "Test completed successfully"
-          echo "Found count: ${{ steps.todo-check.outputs.found-count }}"
+          test "$FOUND_COUNT" = "1"
+          [[ "$FOUND_MARKERS" == included.txt:1:* ]]
+
+      - name: Test default exclusions
+        id: default-check
+        uses: ./
+        with:
+          fail-on-found: "false"
+
+      - name: Check default exclusion results
+        env:
+          FOUND_MARKERS: ${{ steps.default-check.outputs.found-markers }}
+        run: |
+          ! grep -q '^.github/workflows/actions\.lock:' <<< "$FOUND_MARKERS"
+          grep -q '^excluded\.txt:1:' <<< "$FOUND_MARKERS"
+          grep -q '^included\.txt:1:' <<< "$FOUND_MARKERS"
