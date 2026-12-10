@@ -90,6 +90,8 @@ jobs:
 | `fail-on-found` | Whether to fail the action if TK-TODO markers are found | false | `true` |
 | `exclude-patterns` | Glob patterns to exclude from the check (space-separated) | false | `""` |
 
+The `.github/workflows/actions.lock` lockfile is always excluded, in addition to any user-provided `exclude-patterns`.
+
 ## Outputs
 
 <!-- IGNORE:TK - documentation table -->
